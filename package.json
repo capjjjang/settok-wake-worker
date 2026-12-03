@@ -1,0 +1,9 @@
+{
+  "name": "settok-wake-worker",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/test.mjs"
+  }
+}
