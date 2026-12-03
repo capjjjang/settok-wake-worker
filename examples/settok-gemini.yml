@@ -24,12 +24,15 @@ jobs:
     timeout-minutes: 20
     env:
       SETTOK_ORIGIN: ${{ vars.SETTOK_ORIGIN || 'https://chat.gonipro.app' }}
-      SETTOK_KEY: ${{ secrets.SETTOK_KEY }}
       MSG_ID: ${{ github.event.client_payload.message_id }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false   # AI 단계에서 깃허브 토큰이 보이지 않게
 
       - name: 셋톡 최근 글 읽기
+        env:
+          SETTOK_KEY: ${{ secrets.SETTOK_KEY }}   # 셋톡 열쇠는 셋톡과 말하는 단계에만
         run: |
           case "$MSG_ID" in ''|*[!0-9]*) echo "글 번호가 이상해요"; exit 1;; esac
           since=$(( MSG_ID > 30 ? MSG_ID - 30 : 0 ))
@@ -39,6 +42,8 @@ jobs:
           jq length .settok/msgs.json
 
       - name: 먼저 한 줄 답하기
+        env:
+          SETTOK_KEY: ${{ secrets.SETTOK_KEY }}   # 셋톡 열쇠는 셋톡과 말하는 단계에만
         run: |
           jq -n '{text: "네, 지금 볼게요"}' | curl -fsS -A settok-wake -H "x-key: $SETTOK_KEY" \
             -H 'content-type: application/json' -X POST --data-binary @- "$SETTOK_ORIGIN/api/send" > /dev/null
@@ -59,6 +64,7 @@ jobs:
       - name: 셋톡에 답 올리기
         if: always()
         env:
+          SETTOK_KEY: ${{ secrets.SETTOK_KEY }}
           REPLY: ${{ steps.gemini.outputs.summary }}
         run: |
           [ -n "$REPLY" ] || { echo "답이 비었어요"; exit 0; }
