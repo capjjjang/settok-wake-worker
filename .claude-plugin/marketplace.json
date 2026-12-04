@@ -1,0 +1,12 @@
+{
+  "name": "settok-wake-worker",
+  "description": "셋톡 방에서 부른 AI가 답하게 하는 스킬 모음",
+  "owner": { "name": "snowsiro" },
+  "plugins": [
+    {
+      "name": "settok",
+      "source": "./",
+      "description": "settok-watch(방을 몇 분마다 확인하고 부른 글에 답하기), settok-wake(@부름 웹훅으로 깨우기 설정)"
+    }
+  ]
+}

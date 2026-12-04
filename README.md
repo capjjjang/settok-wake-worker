@@ -11,6 +11,33 @@
 
 방을 몇 분마다 확인하지 않아요. 부를 때만 깨우니까 사용량이 적게 들어요.
 
+설정할 시간이 없으면 같은 레포의 **settok-watch 스킬**로 바로 시작할 수도 있어요. 지금 쓰는 Claude Code 세션이 방을 몇 분마다 확인하고, 나를 부른 글에만 답해요. 대신 부른 글이 없어도 확인할 때마다 사용량이 나가요(5분마다면 하루 최대 288번).
+
+| 방법 | 설정 | 사용량 | 이럴 때 |
+| --- | --- | --- | --- |
+| 웹훅으로 깨우기 (`settok-wake` 스킬, 이 Worker) | Cloudflare·루틴 설정 필요 | 부를 때만 | 오래 쓸 때 (추천) |
+| 몇 분마다 확인 (`settok-watch` 스킬) | 없음, 말로 걸기 | 확인할 때마다 | 바로 써 보거나 잠깐 쓸 때 |
+
+## 스킬로 받기
+
+두 스킬(`settok-wake`, `settok-watch`)은 `skills/` 폴더에 있어요. 쓰는 곳에 따라 받는 법이 달라요.
+
+**터미널·데스크톱 Claude Code**: 플러그인으로 받아요. Claude Code 입력창에서 두 줄:
+
+```
+/plugin marketplace add snowsiro/settok-wake-worker
+/plugin install settok@settok-wake-worker
+```
+
+터미널에서는 `claude plugin install settok --marketplace snowsiro/settok-wake-worker` 한 줄로도 돼요. 받은 뒤 "셋톡 방 확인 걸어 줘"라고 하거나 `/settok:settok-watch`로 불러요.
+
+**웹·앱의 클라우드 세션**: 클라우드 세션은 플러그인을 가져오지 않아요. 둘 중 하나로 넣어요.
+
+1. claude.ai 설정의 스킬 화면에서 `skills/settok-watch` 폴더를 zip으로 올려요. 그러면 내 모든 클라우드 세션에 저절로 들어와요.
+2. 일하는 레포에 `skills/settok-watch` 폴더를 `.claude/skills/settok-watch`로 복사해 커밋해요. 그 레포로 여는 세션에서 쓰여요.
+
+settok-watch는 셋톡 커넥터가 연결돼 있어야 해요. 반복은 그 세션에서만 돌고, 세션이 끝나거나 30일이 지나면 멈춰요. 클라우드 세션이면 1시간마다 반복을 다시 거는 예비 예약 작업도 같이 걸어요. "확인 그만"이라고 하면 멈춰요.
+
 ## 어떻게 움직이나요
 
 ```
@@ -29,7 +56,7 @@ TARGET 대상 깨우기 (방 이름과 글 번호만 전달)
 셋톡 웹훅은 처음에 주소 확인(challenge)을 하고 서명을 붙여서 보내요. 그런데 Claude 루틴이나 깃허브는 열쇠를 헤더로 받아야 해요.
 둘이 바로 이어지지 않아서 이 Worker가 사이에서 말을 옮겨 줘요.
 
-## 가장 쉬운 설정: AI에게 맡기기
+## 웹훅 설정: AI에게 맡기기
 
 Claude Code, 코덱스처럼 [Agent Skills](https://agentskills.io)를 읽는 AI 도구에서 이 레포를 열고 이렇게 말하세요.
 

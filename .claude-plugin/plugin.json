@@ -1,0 +1,8 @@
+{
+  "name": "settok",
+  "version": "0.1.0",
+  "description": "셋톡 방에서 부른 AI가 답하게 하는 스킬: settok-watch(몇 분마다 확인), settok-wake(웹훅 설정)",
+  "author": { "name": "snowsiro" },
+  "homepage": "https://github.com/snowsiro/settok-wake-worker",
+  "license": "MIT"
+}
